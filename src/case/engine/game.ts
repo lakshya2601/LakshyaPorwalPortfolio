@@ -115,9 +115,9 @@ export function initGame(ctx) {
   const sayLine = (line, ms?) => { const [w, ...r] = line.split(':'); say(w + ':', r.join(':').trim(), ms); };
 
   /* ================= "little things": details that aren't part of the case ================= */
-  const LITTLE_TOTAL = 12;
+  const LITTLE_TOTAL = ctx.little?.length || 13;
   function renderLittle() { q('.gm-little').textContent = little.size ? `little things noticed: ${little.size} / ${LITTLE_TOTAL}` : ''; }
-  function noticed(id) { if (little.has(id)) return; little.add(id); renderLittle(); animate(q('.gm-little'), { scale: [1.15, 1], duration: 400 }); save(); }
+  function noticed(id) { if (little.has(id) || (ctx.little && !ctx.little.includes(id))) return; little.add(id); renderLittle(); animate(q('.gm-little'), { scale: [1.15, 1], duration: 400 }); save(); }
 
   /* ================= audio: voice clips ================= */
   const bufs = {};
@@ -207,7 +207,7 @@ export function initGame(ctx) {
     if (mode === 'off') return; mx = e.clientX / innerWidth * 2 - 1; my = -(e.clientY / innerHeight * 2 - 1);
     if (mode !== 'desk' || (e.target as HTMLElement).tagName !== 'CANVAS') { if (hovered) { hovered = null; showInfo(null); document.body.style.cursor = ''; } return; }
     const id = pick(e); if (id !== hovered) { hovered = id; showInfo(id); }
-    document.body.style.cursor = id ? (ITEMS[id] && !unlocked(id) ? 'not-allowed' : 'zoom-in') : '';
+    document.body.style.cursor = id ? (ITEMS[id] && !unlocked(id) && !(id === 'phone' && ctx.isRinging?.()) ? 'not-allowed' : 'zoom-in') : '';
   });
   addEventListener('pointerdown', () => { lastAct = performance.now(); hinted = false; });
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
@@ -219,9 +219,10 @@ export function initGame(ctx) {
   function showInfo(id) {
     if (!id) { gsap.to(info, { opacity: 0, x: 20, duration: .25, overwrite: true }); return; }
     let k, t, d, v, tip;
-    if (ITEMS[id] && !unlocked(id)) { k = 'LATER'; t = NAMES[id]; d = ''; v = LOCKED[id.length % LOCKED.length]; tip = ''; }
+    if (id === 'phone' && ctx.isRinging?.()) { k = 'RINGING'; t = 'Office phone'; d = 'Someone is calling the office line.'; v = 'Click to answer.'; tip = ''; }
+    else if (ITEMS[id] && !unlocked(id)) { k = 'LATER'; t = NAMES[id]; d = ''; v = LOCKED[id.length % LOCKED.length]; tip = ''; }
     else if (ITEMS[id]) { ({ k, t, d, v } = ITEMS[id]); tip = 'click to inspect'; }
-    else if (ctx.ambient?.[id]) { ({ k, t, d, v } = ctx.ambient[id]); tip = 'click'; }
+    else if (ctx.ambient?.[id]) { ({ k, t, d, v } = ctx.ambient[id]); tip = ''; }
     else return;
     info.classList.toggle('locked', k === 'LATER');
     q('.gm-k').textContent = k; info.querySelector('h3').textContent = t; q('.gm-d').textContent = d; q('.gm-v').textContent = v; q('.gm-tip').textContent = tip;
@@ -230,6 +231,7 @@ export function initGame(ctx) {
   addEventListener('click', (e) => {
     if (mode !== 'desk' || (e.target as HTMLElement).tagName !== 'CANVAS') return;
     const id = pick(e); if (!id) return;
+    if (id === 'phone' && ctx.isRinging?.()) { ctx.answer(); showInfo(null); return; }
     if (ctx.ambient?.[id]) { ctx.ambient[id].click?.(); noticed(id); showInfo(null); return; }
     if (!unlocked(id)) { sfx.tick(180, .05, .06, 'square'); return; }
     open(id);
@@ -265,6 +267,16 @@ export function initGame(ctx) {
     if (curItem === 'receipt') { seen.add('receipt_back'); sayLine('LOGIC: "P. (godown), 98262 31470. Pappu\'s number, in Rakesh\'s hand."', 7000); save(); }
     if (curItem === 'pressid') { seen.add('pressid_back'); sayLine('LOGIC: "Vinod sir, mobile: 98270 41147. His editor."', 6500); save(); }
   };
+  function showCard(src, line) {
+    mode = 'inspect'; curItem = null; sfx.paper?.(); showInfo(null);
+    card.className = 'gm-card tall'; card.innerHTML = `<img src="${src}" alt="">`; q('.gm-flip').style.display = 'none';
+    inspect.classList.add('on'); gsap.fromTo(card, { y: 60, rotate: -6, opacity: 0, scale: .9 }, { y: 0, rotate: -1.5, opacity: 1, scale: 1, duration: .6, ease: 'power3.out' });
+    if (line) sayLine(line, 6000);
+  }
+  function focus(v) {
+    if (v) { mode = 'focus'; showInfo(null); gsap.to(view, { ...v, duration: 1.1, ease: 'power2.inOut' }); }
+    else { gsap.to(view, { ...HOME, duration: 1.0, ease: 'power2.inOut', onComplete: () => { if (mode === 'focus') mode = 'desk'; } }); }
+  }
   q('.gm-close').onclick = closeInspect;
   function closeInspect() { inspect.classList.remove('on'); mode = 'desk'; }
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && mode === 'inspect') closeInspect(); });
@@ -509,7 +521,7 @@ export function initGame(ctx) {
   function start(fresh = false) {
     [endUI, inspect, rec, pinUI, actCard].forEach((n) => n.classList.remove('on')); ui.classList.remove('board'); btnBoard.textContent = 'LOOK AT THE BOARD';
     reset(); const sv = fresh ? null : load();
-    mode = 'desk'; ui.classList.add('on'); ev.show(true); board.visible = true; Object.assign(view, HOME); t0 = performance.now(); lastAct = t0;
+    mode = 'desk'; ui.classList.add('on'); ev.show(true); board.visible = true; ctx.onStart?.(); Object.assign(view, HOME); t0 = performance.now(); lastAct = t0;
     if (fresh) little.clear();
     if (sv && sv.step != null) {
       step = sv.step; mins = sv.mins; wrong = sv.wrong; confronted = sv.confronted;
@@ -523,7 +535,7 @@ export function initGame(ctx) {
     sayLine('YOU: Asha left half an hour ago. Everything she found where Rakesh\'s phone went dead is on the desk, with her phone and the ransom call.', 8000);
     setTimeout(() => toast('Hover anything on the desk. Click to pick it up.'), 8500);
   }
-  function stop() { mode = 'off'; stopClip?.(); recStop?.(); ui.classList.remove('on'); [endUI, inspect, rec, pinUI, actCard].forEach((n) => n.classList.remove('on')); board.visible = false; document.body.style.cursor = ''; }
+  function stop() { ctx.onStop?.(); mode = 'off'; stopClip?.(); recStop?.(); ui.classList.remove('on'); [endUI, inspect, rec, pinUI, actCard].forEach((n) => n.classList.remove('on')); board.visible = false; document.body.style.cursor = ''; }
   q('.gm-new').onclick = () => { try { localStorage.removeItem(KEY); } catch { /* ignore */ } start(true); };
   btnBoard.onclick = () => {
     if (mode === 'board') { mode = 'desk'; ui.classList.remove('board'); btnBoard.textContent = 'LOOK AT THE BOARD'; gsap.to(view, { ...HOME, duration: 1.4, ease: 'power2.inOut' }); return; }
@@ -533,15 +545,20 @@ export function initGame(ctx) {
   btnMap.onclick = () => { if (mode === 'desk') openMap(); };
 
   return {
-    start, stop, open, noticed, say: sayLine, get mode() { return mode; }, get mins() { return mins; }, get active() { return mode !== 'off'; },
+    start, stop, open, noticed, say: sayLine, sayRaw: say, toast, showCard, focus, get mode() { return mode; }, get mins() { return mins; }, get active() { return mode !== 'off'; },
     // test hooks
     _dbg: { done, seen, heard, little, get step() { return step; }, get stepId() { return cur().id; }, complete, openMap, openAsha },
-    camera() {
+    camera(dt = .016) {
       updateGuide();
       const k = mode === 'board' ? .25 : 1;
-      sx += (mx - sx) * .06; sy += (my - sy) * .06;
-      cam.position.set(view.px + sx * .05 * k, view.py + sy * .03 * k, view.pz);
-      cam.lookAt(view.lx + sx * .16 * k, view.ly + sy * .08 * k, view.lz);
+      const kk = 1 - Math.exp(-Math.min(dt, .1) * 3.2); sx += (mx - sx) * kk; sy += (my - sy) * kk;
+      // near the screen edges you turn your head to look around the room
+      const free = mode === 'desk' ? 1 : 0;
+      const edge = (v, a) => Math.sign(v) * Math.max(0, Math.abs(v) - a) / (1 - a);
+      const yaw = sx * .16 * k + edge(sx, .8) * 1.0 * free;
+      const up = Math.max(0, edge(sy, .72)) * 1.35 * free, down = Math.min(0, edge(sy, .75)) * .45 * free;
+      cam.position.set(view.px + sx * .05 * k, view.py + sy * .03 * k + up * .05, view.pz + up * .25);
+      cam.lookAt(view.lx + yaw, view.ly + sy * .08 * k + up + down, view.lz - up * 1.2);
     },
   };
 }

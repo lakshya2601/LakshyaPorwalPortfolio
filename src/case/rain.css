@@ -226,3 +226,13 @@
 .gm-card { position: relative; }
 .gm-loupe { position: absolute; right: -40px; bottom: -30px; width: 210px; height: 210px; border-radius: 50%; overflow: hidden; border: 8px solid #2a2520; box-shadow: 0 0 0 2px #8c826f, 0 18px 30px rgba(0,0,0,.6), inset 0 0 30px rgba(0,0,0,.4); background: #a3231d; }
 .gm-loupe img { position: absolute; width: 1100px !important; max-width: none !important; max-height: none !important; left: -640px; top: -1288px; }
+
+/* ================= ambience ================= */
+#amb-flash { position: fixed; inset: 0; background: #dfe8ff; opacity: 0; pointer-events: none; z-index: 35; mix-blend-mode: screen; transition: opacity .05s; }
+#amb-mosquito { position: fixed; left: -13px; top: -10px; z-index: 60; display: none; cursor: crosshair; padding: 10px; }
+#amb-mosquito.on { display: block; }
+#amb-mosquito.dead svg { transform: translateY(120px) rotate(160deg); opacity: 0; transition: transform .8s ease-in, opacity .8s; }
+.amb-close { position: fixed; left: 50%; bottom: 80px; transform: translateX(-50%); z-index: 45; display: none; background: #1a1512; color: #efe5cd; border: 1px solid #6b5a45; padding: 10px 18px; font: 12px 'Special Elite', monospace; letter-spacing: .14em; cursor: pointer; }
+.amb-close.on { display: block; }
+.amb-close:hover { background: #a3231d; border-color: #a3231d; }
+.np-case { max-width: 60%; }

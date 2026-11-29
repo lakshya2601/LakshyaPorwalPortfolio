@@ -9,6 +9,7 @@ import { loadDetective, POSE } from './detective';
 import { initChapters } from './chapters';
 import { initEggs } from './eggs';
 import { initGame } from './game';
+import { initAmbience } from './ambience';
 import { initRain } from './rain';
 import { buildEvidence } from './evidence';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
@@ -332,7 +333,9 @@ function deskView() {
   Object.assign(shot, { px: -.32, py: 1.5, pz: -3.62, lx: -.3, ly: .82, lz: -4.62 });
 }
 const rain = initRain({ sfx: { tick, thud, paper }, ac: () => ac, snapshot: () => { comp.render(); return R.domElement.toDataURL('image/jpeg', .85); } });
+const amb = initAmbience({ THREE, S, cam, gsap, ac: () => ac, master: () => master, lamp, flickOn, moon, sfx: { tick, thud, paper, ring, slide }, play: () => play });
 play = initGame({ THREE, S, cam, gsap, sfx: { tick, thud, paper }, ac: () => ac, master: () => master, ev, rain, lamp, toTour,
+  ambient: amb.defs, extraPick: amb.picks, onClock: amb.onClock, little: amb.LITTLE, isRinging: () => amb.ringing, answer: amb.answer, onStart: amb.start, onStop: amb.stop,
   again: () => { play.start(); }, dawn: () => { gsap.to(S.fog.color, { r: .32, g: .26, b: .3, duration: 3 }); } });
 if (new URLSearchParams(location.search).get('preview') === 'rain') {
   const bar = document.createElement('div'); bar.id = 'rg-dev';
@@ -387,11 +390,11 @@ function loop() {
   if (play.active) play.camera(dt); else {
   cam.position.set(shot.px + smx * .2 * sway, shot.py + smy * .08 * sway + Math.sin(t * .45) * .008, shot.pz);
   look.set(shot.lx + smx * .14, shot.ly, shot.lz); cam.lookAt(look); }
-  chapters.update(t); eggs.update(); ev.update(lamp.v);
+  chapters.update(t); eggs.update(); ev.update(lamp.v); amb.update(dt);
   $('grain').style.transform = `translate(${(Math.random() * 24) | 0}px,${(Math.random() * 24) | 0}px)`;
   comp.render(); requestAnimationFrame(loop);
 }
 loop();
-(window as any).__case = { rain, ev, deskView, shot, lamp, S, cam, det, POSE, chapters, play, enter, setState: (s) => { state = s; }, head: (h) => { headDown = h; } };
+(window as any).__case = { amb, rain, ev, deskView, shot, lamp, S, cam, det, POSE, chapters, play, enter, setState: (s) => { state = s; }, head: (h) => { headDown = h; } };
 
 }
