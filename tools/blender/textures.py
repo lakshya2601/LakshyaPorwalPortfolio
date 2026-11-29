@@ -127,6 +127,8 @@ def indore_map():
     lab((120, 1030), 'to Airport', None, 22, False)
     lab((470, 260), 'Khan River', None, 20, False, (60, 100, 140))
     lab((1550, 880), 'A.B. Road', None, 20, False)
+    lab((1880, 1180), 'Geeta Bhawan', 'गीता भवन', 24)
+    lab((860, 820), 'Regal Sq.', 'रीगल', 22, False)
     # title block + grid + scale + compass
     d.rectangle([40, 30, 760, 150], fill=(245, 238, 220, 235), outline=(60, 50, 40, 255), width=3)
     d.text((62, 40), 'INDORE', font=font(COND, 62), fill=(30, 26, 22)); d.text((330, 52), 'CITY GUIDE MAP', font=font(CONDR, 34), fill=(30, 26, 22))
@@ -147,14 +149,13 @@ def indore_map():
         d.text((bx + 23, by + 16), lab, font=font(SANSB, 26), fill=(60, 50, 40), anchor='mm')
     hand(im, (1450, 1000), 'godown A or B?\nbehind Pl. 4', 44, red, 3, HANDB)
     hand(im, (1470, 1135), 'A: cold store (shut since June)\nB: has a genset room', 30, (28, 45, 120), 2)
-    hand(im, (600, 760), 'he met someone here?', 34, (28, 45, 120), -3)
+    hand(im, (1860, 1265), 'chai thikana x  (met P. here)', 30, (28, 45, 120), -3)
     # bus route 21 dashed (blue pen)
-    blue = (30, 50, 140); pts = [(620, 870), (760, 850), (900, 800), (1050, 740), (1120, 720)]
+    blue = (30, 50, 140); pts = [(880, 800), (960, 775), (1050, 740), (1120, 720)]
     for i in range(len(pts) - 1):
         (x1, y1), (x2, y2) = pts[i], pts[i + 1]; L = math.hypot(x2 - x1, y2 - y1)
         for t in np.arange(0, 1, 26 / L): d.line([(x1 + (x2 - x1) * t, y1 + (y2 - y1) * t), (x1 + (x2 - x1) * min(1, t + 13 / L), y1 + (y2 - y1) * min(1, t + 13 / L))], fill=(*blue, 230), width=5)
-    hand(im, (800, 700), 'bus 21', 38, blue, 8)
-    hand(im, (1180, 1080), 'chai thikana x', 30, blue, -4)
+    hand(im, (900, 690), 'bus 21', 38, blue, 8)
     ring(im, 1900, 900, 110); ring(im, 1960, 960, 95, a=35)
     fold(im, True, .5); fold(im, False, .333); fold(im, False, .667)
     save(im, 'map', 88)
@@ -185,15 +186,13 @@ def notebook():
     d.line([(110, 0), (110, H)], fill=(205, 90, 90, 170), width=3)
     for y in range(80, H, 120): d.ellipse([20, y, 52, y + 32], fill=(40, 35, 30, 255))
     blue = (25, 40, 120)
-    hand(im, (140, 100), '24/11', 44, blue)
-    hand(im, (140, 210), 'Godown near the railway line.\nTrucks after last train.', 46, blue, 0, HAND, 1.33)
-    hand(im, (140, 400), 'Informant: meets at\nChai Thikana, 9 pm', 46, blue, 0, HAND, 1.33)
+    hand(im, (140, 100), '21/07', 44, blue)
+    hand(im, (140, 210), 'Godown near the railway line.\nTruck leaves before 5 am.', 46, blue, 0, HAND, 1.33)
+    hand(im, (140, 400), 'Source: P. (loader)\nGeeta Bhawan, 8:40', 46, blue, 0, HAND, 1.33)
     hand(im, (140, 590), 'Swad office says call\ngodown line, ext. 14 · 21', 46, blue, 0, HAND, 1.33)
-    hand(im, (140, 780), 'three places to check:', 46, blue)
-    hand(im, (170, 850), '1. Platform 1 waiting room\n2. Sarwate stand\n3. behind Pl. 4 ??', 44, blue, 0, HAND, 1.38)
-    o = Image.new('RGBA', im.size); od = ImageDraw.Draw(o)
-    od.ellipse([150, 960, 560, 1050], outline=(*blue, 220), width=4); od.ellipse([145, 955, 565, 1058], outline=(*blue, 160), width=3)
-    im.alpha_composite(o); water(im, 1, 30)
+    hand(im, (140, 780), 'Lab report due - batch code?', 44, blue)
+    hand(im, (140, 930), 'If it gets bad: Porwal (detective),\nSiyaganj. Helped me on the\nration-card story.', 42, (150, 30, 30), -1, HAND, 1.33)
+    water(im, 1, 30)
     save(im, 'notebook')
 
 # ---------------------------------------------------------------- business card (rain-soaked)
@@ -217,7 +216,7 @@ def bizcard():
 def ticket():
     W, H = 420, 900; im = paper(W, H, (225, 232, 238), 6, False, .15).convert('RGBA'); d = ImageDraw.Draw(im)
     d.rectangle([0, 0, W, 120], fill=(40, 90, 150)); d.text((30, 22), 'INDORE CITY BUS', font=font(COND, 40), fill=(255, 255, 255)); d.text((30, 74), 'इंदौर सिटी बस', font=font(DEV, 28), fill=(220, 235, 250))
-    rows = [('ROUTE', '21'), ('FROM', 'RAJWADA'), ('TO', 'SARWATE STAND'), ('FARE', 'Rs. 15.00'), ('DATE', '25/11/2026'), ('TIME', '22:58'), ('TKT NO', '0047 3392')]
+    rows = [('ROUTE', '21'), ('FROM', 'REGAL SQUARE'), ('TO', 'SARWATE STAND'), ('FARE', 'Rs. 15.00'), ('DATE', '21/07/2026'), ('TIME', '22:58'), ('TKT NO', '0047 3392')]
     y = 160
     for k, v in rows:
         d.text((30, y), k, font=font(MONO, 26), fill=(70, 70, 70)); d.text((150, y), v, font=font(MONOB, 30 if k != 'ROUTE' else 64), fill=(20, 20, 20)); y += 96 if k == 'ROUTE' else 70
@@ -229,7 +228,7 @@ def ticket():
 # ---------------------------------------------------------------- Chai Thikana receipt (thermal)
 def receipt():
     W, H = 520, 1100; im = paper(W, H, (246, 246, 242), 4, False, .08).convert('RGBA')
-    lines = ['      CHAI THIKANA', '      Indore (M.P.)', '   Ph: 0731 258 440', '--------------------------', 'Date: 25/11/26  21:12', 'Table: 3     Bill: 2231', '--------------------------',
+    lines = ['      CHAI THIKANA', '  Geeta Bhawan Sq., Indore', '--------------------------', 'Date: 21/07/26  20:40', 'Table: 3     Bill: 2231', '--------------------------',
              'Cutting chai x2     40.00', 'Bun maska    x1     20.00', '--------------------------', 'TOTAL           Rs 60.00', 'CASH            Rs 60.00', '--------------------------', '   Thank you! Visit again', '', '', '']
     y = 60
     for l in lines:
@@ -238,6 +237,10 @@ def receipt():
     for yy in range(0, H, 3): od.line([(0, yy), (W, yy)], fill=(255, 255, 255, random.randint(0, 25)))
     im.alpha_composite(o); fold(im, True, .3); fold(im, True, .62)
     save(im, 'receipt')
+    b = paper(W, H, (240, 240, 236), 4, False, .08).convert('RGBA')
+    hand(b, (60, 380), 'P. (godown)\n98262 31470', 64, (25, 40, 120), -6, HAND, 1.3)
+    fold(b, True, .3); fold(b, True, .62); water(b, 1, 25)
+    save(b, 'receipt_back')
 
 # ---------------------------------------------------------------- press ID (front, photo water-damaged)
 def press_id():
@@ -248,12 +251,13 @@ def press_id():
     im.alpha_composite(photo, (40, 170))
     d.text((320, 180), 'RAKESH MEHRA', font=font(COND, 54), fill=(25, 35, 60)); d.text((320, 250), 'Senior Correspondent · City Desk', font=font(SANS, 30), fill=(50, 50, 60))
     d.text((320, 330), 'ID No.  IEP / 0619', font=font(MONOB, 32), fill=(30, 30, 30)); d.text((320, 380), 'Valid till 03/2027', font=font(MONO, 28), fill=(60, 60, 60))
-    d.text((320, 470), 'If found, please return to:', font=font(SANS, 24), fill=(80, 80, 80)); d.text((320, 505), 'Indore Evening Post, M.G. Road', font=font(SANS, 24), fill=(80, 80, 80)); d.text((320, 545), 'Night desk: 0731 254 611', font=font(SANSB, 26), fill=(40, 40, 50))
+    d.text((320, 470), 'If found, please return to:', font=font(SANS, 24), fill=(80, 80, 80)); d.text((320, 505), 'Indore Evening Post, M.G. Road', font=font(SANS, 24), fill=(80, 80, 80));
     water(im, 2, 60)
     save(im, 'pressid')
     b = paper(W, H, (236, 238, 240), 3, False, .05).convert('RGBA'); bd = ImageDraw.Draw(b)
     bd.text((40, 40), 'TERMS: This card is property of the Indore Evening Post.', font=font(SANS, 24), fill=(90, 90, 90))
-    hand(b, (60, 220), 'If I go missing, tell Asha:\n"follow the masala."  — R.', 64, (25, 40, 120), -3)
+    hand(b, (60, 170), 'Vinod sir (mob)\n98270 41147', 66, (25, 40, 120), -3, HAND, 1.25)
+    hand(b, (560, 470), 'desk: 0731 254 611', 40, (25, 40, 120), -2)
     save(b, 'pressid_back')
 
 # ---------------------------------------------------------------- fake jeeravan packet (front)
@@ -266,7 +270,7 @@ def packet():
     d.text((W // 2, 590), 'जीरावन मसाला', font=font(DEVB, 70), fill=(255, 240, 210), anchor='mm')
     d.text((W // 2, 700), 'for POHA · NAMKEEN', font=font(SANSB, 34), fill=(255, 235, 200), anchor='mm')
     d.rectangle([0, 900, W, 1300], fill=(160, 25, 20)); d.text((W // 2, 990), 'NET WT. 100 g', font=font(SANSB, 46), fill=(255, 230, 200), anchor='mm')
-    d.text((W // 2, 1080), 'Packed by: — — —', font=font(SANS, 36), fill=(255, 210, 190), anchor='mm'); d.text((W // 2, 1140), 'MRP Rs 55 · Batch: ??', font=font(SANS, 36), fill=(255, 210, 190), anchor='mm')
+    d.text((W // 2, 1080), 'Packed by: — — —', font=font(SANS, 36), fill=(255, 210, 190), anchor='mm'); d.text((W // 2, 1140), 'MRP Rs 55 · Batch: SMU-B/14', font=font(SANS, 36), fill=(255, 210, 190), anchor='mm')
     for x in range(0, W, 30): d.polygon([(x, 0), (x + 15, 24), (x + 30, 0)], fill=(140, 20, 15))
     w = Image.new('RGBA', im.size); wd = ImageDraw.Draw(w)
     for _ in range(40):
@@ -274,6 +278,32 @@ def packet():
     im.alpha_composite(w.filter(ImageFilter.GaussianBlur(6)))
     save(im, 'packet')
 
+
+# ---------------------------------------------------------------- food safety lab report
+def lab_report():
+    W, H = 1240, 1754; im = paper(W, H, (244, 242, 236), 5).convert('RGBA'); d = ImageDraw.Draw(im)
+    d.text((W // 2, 90), 'STATE FOOD TESTING LABORATORY, INDORE', font=font(COND, 46), fill=(30, 40, 70), anchor='mm')
+    d.text((W // 2, 140), 'राज्य खाद्य परीक्षण प्रयोगशाला इंदौर', font=font(DEV, 30), fill=(60, 60, 80), anchor='mm')
+    d.text((W // 2, 185), 'Food Safety Wing · Report of Analysis (Form B)', font=font(SANS, 26), fill=(80, 80, 90), anchor='mm')
+    d.line([(90, 220), (W - 90, 220)], fill=(30, 40, 70), width=3)
+    meta = [('Report No.', 'SFTL/IND/2026/1187'), ('Date of report', '18/07/2026'), ('Sample', '"INDORI JEERAVN" masala, 100 g'), ('Batch / Code', 'SMU-B/14'),
+            ('Submitted by', 'Rakesh Mehra, Indore Evening Post'), ('Purchased at', 'Kirana store, Malharganj, 09/07/2026')]
+    y = 260
+    for k, v in meta:
+        typed(im, (100, y), k, 28, (70, 70, 80), 1.0, MONO); typed(im, (470, y), v, 30, (25, 25, 30), 1.0, MONOB); y += 54
+    y += 20; d.rectangle([90, y, W - 90, y + 56], fill=(225, 228, 235)); typed(im, (110, y + 12), 'PARAMETER                    RESULT           LIMIT', 28, (30, 30, 40), 1.0, MONOB); y += 74
+    rows = [('Total ash', '14.2 %', 'max 9.5 %'), ('Acid-insoluble ash', '3.8 %', 'max 1.0 %'), ('Cellulose / wood fibre', '38 %', 'absent'),
+            ('Cumin (volatile oil)', '0.4 ml/100g', 'min 1.5'), ('Metanil Yellow', 'DETECTED', 'not permitted'), ('Sudan Red', 'DETECTED', 'not permitted')]
+    for a, b2, c in rows:
+        typed(im, (110, y), f'{a:<29}{b2:<17}{c}', 28, (25, 25, 30), 1.0, MONO); d.line([(90, y + 46), (W - 90, y + 46)], fill=(200, 200, 205), width=1); y += 60
+    y += 30; typed(im, (100, y), 'OPINION:', 32, (25, 25, 30), 1.0, MONOB)
+    typed(im, (100, y + 56), 'The sample is ADULTERATED with wood sawdust and contains\nnon-permitted synthetic colours. UNSAFE for human consumption\nunder the Food Safety and Standards Act, 2006.', 28, (25, 25, 30), 1.5, MONO)
+    stamp(im, (720, 1380), 'UNSAFE', 90, (170, 30, 30), -10)
+    hand(im, (110, 1470), 'Food Analyst', 40, (30, 40, 110), 0); d.line([(100, 1460), (460, 1460)], fill=(60, 60, 70), width=2)
+    hand(im, (600, 1250), 'same as the shop packets!', 44, (25, 40, 120), -4)
+    hand(im, (720, 398), '<- what is B?', 44, (170, 30, 30), 0)
+    fold(im, True, .33); fold(im, True, .66); water(im, 1, 30)
+    save(im, 'lab_report')
 
 # ---------------------------------------------------------------- Act II props
 def envelope():
@@ -322,5 +352,5 @@ def tin():
 
 import sys
 only = sys.argv[1:]
-for fn in (indore_map, story, notebook, bizcard, ticket, receipt, press_id, packet, envelope, pappu_note, sachet, tin):
+for fn in (indore_map, story, notebook, bizcard, ticket, receipt, press_id, packet, lab_report, envelope, pappu_note, sachet, tin):
     if not only or fn.__name__ in only: fn()
