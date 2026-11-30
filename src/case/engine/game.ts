@@ -239,6 +239,9 @@ export function initGame(ctx) {
 
   /* ================= inspect ================= */
   let flipped = false, curItem = null;
+  // close-ups are Cycles renders of each paper on a curled, creased sheet under the desk lamp (tools/blender/photo.py)
+  const PHOTO = ['story', 'lab_report', 'notebook', 'ticket', 'receipt', 'receipt_back', 'bizcard', 'pressid', 'pressid_back', 'packet'];
+  const ph = (img) => { const n = img.replace(/\.jpg$/, ''); return PHOTO.includes(n) ? P + 'photo/' + n + '.webp' : P + img; };
   function open(id) {
     const it = ITEMS[id]; if (!it || !unlocked(id)) return; curItem = id; showInfo(null);
     if (it.open) return it.open();
@@ -248,7 +251,7 @@ export function initGame(ctx) {
     card.className = 'gm-card' + (id === 'watch' ? ' watch' : '') + (['story', 'notebook', 'lab'].includes(id) ? ' tall' : '');
     card.innerHTML = id === 'watch'
       ? `<div class="wt"><img src="${P}watch_dial.png" alt=""><i class="h" style="transform:rotate(${(11 + 47 / 60) * 30}deg)"></i><i class="m" style="transform:rotate(${47 * 6}deg)"></i><img class="cr" src="${P}watch_crack.png" alt=""></div>`
-      : `<img src="${P + it.img}" alt="${it.t}">${it.zoom ? '<div class="gm-loupe"><img src="' + P + it.img + '" alt="Batch code, magnified"></div>' : ''}`;
+      : `<img src="${ph(it.img)}" alt="${it.t}">${it.zoom ? '<div class="gm-loupe"><img src="' + P + it.img + '" alt="Batch code, magnified"></div>' : ''}`;
     const fb = q('.gm-flip'); fb.style.display = it.back ? '' : 'none'; fb.textContent = 'FLIP OVER';
     inspect.classList.add('on'); gsap.fromTo(card, { y: 60, rotate: -6, opacity: 0, scale: .9 }, { y: 0, rotate: -1.5, opacity: 1, scale: 1, duration: .6, ease: 'power3.out' });
     sayLine(it.v, 6000);
@@ -262,7 +265,7 @@ export function initGame(ctx) {
   }
   q('.gm-flip').onclick = () => {
     const it = ITEMS[curItem]; flipped = !flipped; sfx.paper?.();
-    gsap.to(card, { rotateY: 90, duration: .2, onComplete: () => { card.querySelector('img').src = P + (flipped ? it.back : it.img); gsap.fromTo(card, { rotateY: -90 }, { rotateY: 0, duration: .25 }); } });
+    gsap.to(card, { rotateY: 90, duration: .2, onComplete: () => { card.querySelector('img').src = ph(flipped ? it.back : it.img); gsap.fromTo(card, { rotateY: -90 }, { rotateY: 0, duration: .25 }); } });
     if (!flipped) return;
     if (curItem === 'receipt') { seen.add('receipt_back'); sayLine('LOGIC: "P. (godown), 98262 31470. Pappu\'s number, in Rakesh\'s hand."', 7000); save(); }
     if (curItem === 'pressid') { seen.add('pressid_back'); sayLine('LOGIC: "Vinod sir, mobile: 98270 41147. His editor."', 6500); save(); }

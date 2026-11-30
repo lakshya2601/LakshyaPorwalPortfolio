@@ -85,6 +85,14 @@ const officeEnv = (() => {
   const pm = new THREE.PMREMGenerator(R); const e = pm.fromEquirectangular(t).texture; pm.dispose(); return e;
 })();
 // live props (phone, radio, watch, papers) pick up faint reflections of the room
+// the banker's lamp's brass (metal can't be baked as diffuse light, so it was coming out black)
+{
+  const brass = new THREE.MeshStandardMaterial({ color: 0xb48a46, metalness: 1, roughness: .34 });
+  const add = (geo, x, y, z) => { const m = new THREE.Mesh(geo, brass); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; S.add(m); return m; };
+  add(new THREE.CylinderGeometry(.092, .112, .032, 48), .85, .84, -4.75);
+  add(new THREE.CylinderGeometry(.0128, .0128, .32, 20), .85, 1.0, -4.75);
+  add(new THREE.BoxGeometry(.362, .0132, .0132), .85, 1.16, -4.73);
+}
 S.environment = officeEnv; (S as any).environmentIntensity = .28;
 const glm = new GLTFLoader(manager); glm.setMeshoptDecoder(MeshoptDecoder);
 glm.load(A + 'props/typewriter.glb', (g) => {
@@ -226,6 +234,8 @@ comp.addPass(new RenderPass(S, cam));
 const gtao = new GTAOPass(S, cam, innerWidth, innerHeight);
 gtao.updateGtaoMaterial({ radius: .18, distanceExponent: 1.4, thickness: 1.2, scale: 1, samples: 12 });
 gtao.blendIntensity = .85; comp.addPass(gtao);
+// AO is the heaviest pass: skip it on phones/tablets and when asked (?lowfx)
+gtao.enabled = !/lowfx/.test(location.search) && !matchMedia('(pointer: coarse)').matches;
 const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .28, .4, 1.0); comp.addPass(bloom);
 comp.addPass(new OutputPass());
 function size() {

@@ -100,7 +100,7 @@ export function buildScenes2(THREE, S) {
     setSteam(v) { steamOn = v; },
     update(t, active) {
       if (active.mon) drawScreens(t);
-      for (const s of steam) { const k = (t * .35 + s.o) % 1; s.p.position.set(.62 + Math.sin(t * 2 + s.o * 9) * .02 * k, .93 + k * .35, -4.3); s.p.scale.setScalar(1 + k * 1.6); s.p.material.opacity = steamOn * (1 - k) * .16; }
+      for (const s of steam) { const k = (t * .35 + s.o) % 1; s.p.position.set(.62 + Math.sin(t * 2 + s.o * 9) * .02 * k, .93 + k * .35, -4.3); s.p.scale.setScalar(1 + k * 1.6); s.p.material.opacity = steamOn * (1 - k) * .16; s.p.visible = steamOn > .01; }
     },
   };
 }
