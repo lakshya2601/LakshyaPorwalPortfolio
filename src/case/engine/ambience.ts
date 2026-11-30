@@ -31,7 +31,12 @@ export function initAmbience(ctx) {
   paper.rotation.set(-Math.PI / 2, 0, .42); paper.position.set(.5, .8285, -4.3); paper.receiveShadow = true; group.add(paper); tag(paper, 'paper');
 
   /* ---------------- kulhad (baked into the desk; give it a hit area) ---------------- */
-  hitbox('kulhad', [.09, .1, .09], [.62, .88, -4.3]);
+  // a real kulhad (tools/blender/props3): unglazed terracotta, throwing rings, chai with a skin of malai
+  glr.load(A + 'kulhad.glb', (g) => {
+    g.scene.position.set(.62, .826, -4.3); g.scene.rotation.y = 1.1;
+    g.scene.traverse((o: any) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; tag(o, 'kulhad'); } });
+    S.add(g.scene); // always there: the tour's 'Off duty' chapter shows it too
+  });
   /* ---------------- banker's lamp switch ---------------- */
   hitbox('lamp', [.3, .22, .22], [.85, 1.1, -4.75]);
 
