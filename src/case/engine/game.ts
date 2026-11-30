@@ -250,7 +250,7 @@ export function initGame(ctx) {
     mode = 'inspect'; flipped = false; sfx.paper?.();
     card.className = 'gm-card' + (id === 'watch' ? ' watch' : '') + (['story', 'notebook', 'lab'].includes(id) ? ' tall' : '');
     card.innerHTML = id === 'watch'
-      ? `<div class="wt"><img src="${P}watch_dial.png" alt=""><i class="h" style="transform:rotate(${(11 + 47 / 60) * 30}deg)"></i><i class="m" style="transform:rotate(${47 * 6}deg)"></i><img class="cr" src="${P}watch_crack.png" alt=""></div>`
+      ? `<img class="wph" src="${P}photo/watch.webp" alt="Rakesh's watch, glass cracked, stopped at 11:47">`
       : `<img src="${ph(it.img)}" alt="${it.t}">${it.zoom ? '<div class="gm-loupe"><img src="' + P + it.img + '" alt="Batch code, magnified"></div>' : ''}`;
     const fb = q('.gm-flip'); fb.style.display = it.back ? '' : 'none'; fb.textContent = 'FLIP OVER';
     inspect.classList.add('on'); gsap.fromTo(card, { y: 60, rotate: -6, opacity: 0, scale: .9 }, { y: 0, rotate: -1.5, opacity: 1, scale: 1, duration: .6, ease: 'power3.out' });

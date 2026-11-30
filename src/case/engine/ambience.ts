@@ -9,7 +9,7 @@ export function initAmbience(ctx) {
   const A = '/case/assets/ambient/', AU = '/case/assets/audio/';
   const group = new THREE.Group(); group.visible = false; S.add(group);
   const picks = [];
-  const tl = new THREE.TextureLoader();
+  const tl = new THREE.TextureLoader(ctx.manager);  // on the shared manager: nothing pops in after the loader
   const tex = (f) => { const t = tl.load(A + f); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
   const canvasTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
   const std = (o) => new THREE.MeshStandardMaterial(o);
@@ -19,7 +19,7 @@ export function initAmbience(ctx) {
   /* ---------------- transistor radio (left end of the desk) ---------------- */
   const radio = new THREE.Group(); radio.position.set(-1.02, .826, -4.5); radio.rotation.y = .62; group.add(radio);
   // modelled in Blender (tools/blender/radio): leatherette body, perforated grille, dial scale, ribbed knobs, strap, antenna
-  const glr = new GLTFLoader(); glr.setMeshoptDecoder(MeshoptDecoder);
+  const glr = new GLTFLoader(ctx.manager); glr.setMeshoptDecoder(MeshoptDecoder);
   glr.load(A + 'radio.glb', (g) => {
     g.scene.traverse((o: any) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; tag(o, 'radio'); if (o.material?.metalness > .5) o.material.roughness = Math.max(o.material.roughness, .22); } });
     radio.add(g.scene);

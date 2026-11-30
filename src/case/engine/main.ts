@@ -350,7 +350,7 @@ function deskView() {
   Object.assign(shot, { px: -.32, py: 1.5, pz: -3.62, lx: -.3, ly: .82, lz: -4.62 });
 }
 const rain = initRain({ sfx: { tick, thud, paper }, ac: () => ac, snapshot: () => { comp.render(); return R.domElement.toDataURL('image/jpeg', .85); } });
-const amb = initAmbience({ THREE, S, cam, gsap, ac: () => ac, master: () => master, lamp, flickOn, moon, sfx: { tick, thud, paper, ring, slide }, play: () => play });
+const amb = initAmbience({ THREE, S, cam, manager, gsap, ac: () => ac, master: () => master, lamp, flickOn, moon, sfx: { tick, thud, paper, ring, slide }, play: () => play });
 play = initGame({ THREE, S, cam, gsap, sfx: { tick, thud, paper }, ac: () => ac, master: () => master, ev, rain, lamp, toTour,
   ambient: amb.defs, extraPick: amb.picks, onClock: amb.onClock, little: amb.LITTLE, isRinging: () => amb.ringing, answer: amb.answer, onStart: amb.start, onStop: amb.stop,
   again: () => { play.start(); }, dawn: () => { gsap.to(S.fog.color, { r: .32, g: .26, b: .3, duration: 3 }); } });
@@ -366,7 +366,18 @@ if (new URLSearchParams(location.search).get('preview') === 'rain') {
 let mx = 0, my = 0, smx = 0, smy = 0;
 addEventListener('pointermove', (e) => { mx = e.clientX / innerWidth * 2 - 1; my = -(e.clientY / innerHeight * 2 - 1); });
 
-manager.onLoad = () => {
+// warm-up: compile every shader and upload every texture (including the hidden office) before the loader lifts,
+// so walking in never hitches or shows a half-textured room
+async function warmUp() {
+  const hidden = []; S.traverse((o) => { if (!o.visible) { hidden.push(o); o.visible = true; } });
+  try { await R.compileAsync(S, cam); } catch (e) { R.compile(S, cam); }
+  S.traverse((o: any) => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+    for (const m of ms) for (const k in m) { const t = m[k]; if (t && t.isTexture) R.initTexture(t); } });
+  for (const o of hidden) o.visible = false;
+}
+manager.onLoad = async () => {
+  if (world.ready) return;
+  await warmUp();
   world.ready = true;
   gsap.to('#loader', { opacity: 0, duration: 1, delay: .3, onComplete: () => $('loader').remove() });
   gsap.to('#street', { opacity: 1, duration: 1.2, delay: 1 });
