@@ -1,4 +1,5 @@
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 // Life in the office that has nothing to do with the case: a radio, today's paper, the cold kulhad,
 // the desk drawer, the wall calendar and licence, the wall clock, the lamp switch, power cuts,
 // lightning, night sounds, a mosquito and Asha calling the office line.
@@ -17,25 +18,13 @@ export function initAmbience(ctx) {
 
   /* ---------------- transistor radio (left end of the desk) ---------------- */
   const radio = new THREE.Group(); radio.position.set(-1.02, .826, -4.5); radio.rotation.y = .62; group.add(radio);
-  const leather = canvasTex(256, 256, (x, w, h) => { x.fillStyle = '#3a1614'; x.fillRect(0, 0, w, h); for (let i = 0; i < 5000; i++) { x.fillStyle = `rgba(${Math.random() < .5 ? '0,0,0' : '255,220,200'},${Math.random() * .08})`; x.fillRect(Math.random() * w, Math.random() * h, 2, 2); } });
-  const body = new THREE.Mesh(new RoundedBoxGeometry(.25, .15, .075, 4, .018), std({ map: leather, roughness: .7 }));
-  body.position.y = .075; body.castShadow = true; radio.add(body);
-  const face = canvasTex(512, 300, (x, w, h) => {
-    x.fillStyle = '#1b1612'; x.fillRect(0, 0, w, h);
-    for (let yy = 20; yy < 200; yy += 12) for (let xx = 20; xx < 300; xx += 12) { x.fillStyle = '#060504'; x.beginPath(); x.arc(xx, yy, 3.4, 0, 7); x.fill(); }
-    x.fillStyle = '#d9c9a0'; x.fillRect(320, 30, 170, 120); x.strokeStyle = '#8a7a58'; x.lineWidth = 3; x.strokeRect(320, 30, 170, 120);
-    x.fillStyle = '#3a2e22'; x.font = 'bold 16px Courier New'; x.fillText('MW  540  700  1000  1400', 326, 62); x.fillText('SW  6   7   9   11  15', 326, 112);
-    for (let i = 0; i < 16; i++) { x.fillRect(330 + i * 10, 70, 1.5, i % 4 ? 6 : 12); x.fillRect(330 + i * 10, 120, 1.5, i % 4 ? 6 : 12); }
-    x.fillStyle = '#b3261e'; x.fillRect(402, 34, 3, 112);
-    x.fillStyle = '#c9b48a'; x.font = 'bold 22px Georgia'; x.fillText('SANGEET', 336, 200); x.font = '14px Georgia'; x.fillText('3 BAND · TRANSISTOR', 336, 222);
-    x.fillStyle = '#2a2018'; x.fillRect(0, 240, w, 60);
+  // modelled in Blender (tools/blender/radio): leatherette body, perforated grille, dial scale, ribbed knobs, strap, antenna
+  const glr = new GLTFLoader(); glr.setMeshoptDecoder(MeshoptDecoder);
+  glr.load(A + 'radio.glb', (g) => {
+    g.scene.traverse((o: any) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; tag(o, 'radio'); if (o.material?.metalness > .5) o.material.roughness = Math.max(o.material.roughness, .22); } });
+    radio.add(g.scene);
   });
-  const front = new THREE.Mesh(new THREE.PlaneGeometry(.23, .135), std({ map: face, roughness: .5, metalness: .1 }));
-  front.position.set(0, .075, .0381); radio.add(front);
-  for (const kx of [.07, .105]) { const k = new THREE.Mesh(new THREE.CylinderGeometry(.013, .014, .016, 20), std({ color: 0x2b2420, roughness: .35, metalness: .3 })); k.rotation.x = Math.PI / 2; k.position.set(kx, .03, .045); radio.add(k); }
-  const strap = new THREE.Mesh(new THREE.TorusGeometry(.085, .006, 8, 24, Math.PI), std({ color: 0x2a1410, roughness: .8 })); strap.position.set(0, .15, 0); radio.add(strap);
   const radioLed = new THREE.PointLight(0xffb060, 0, .35, 2); radioLed.position.set(.06, .1, .08); radio.add(radioLed);
-  tag(body, 'radio'); tag(front, 'radio');
 
   /* ---------------- today's paper, folded, under the kulhad ---------------- */
   const paper = new THREE.Mesh(new THREE.PlaneGeometry(.21, .285), std({ map: tex('newspaper.jpg'), roughness: .95, color: 0x8a8578 }));

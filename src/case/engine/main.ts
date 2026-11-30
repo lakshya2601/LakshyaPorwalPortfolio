@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { loadDetective, POSE } from './detective';
 import { initChapters } from './chapters';
@@ -23,7 +24,7 @@ const $ = (id) => document.getElementById(id);
 const cv = $('cv');
 const R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
 R.setPixelRatio(Math.min(devicePixelRatio, 1.75));
-R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap;
+R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
 R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.0;
 const S = new THREE.Scene(); S.background = new THREE.Color(0x05070d);
 S.fog = new THREE.FogExp2(0x090d1a, 0.055);
@@ -83,6 +84,8 @@ const officeEnv = (() => {
   const t = new THREE.CanvasTexture(c); t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace;
   const pm = new THREE.PMREMGenerator(R); const e = pm.fromEquirectangular(t).texture; pm.dispose(); return e;
 })();
+// live props (phone, radio, watch, papers) pick up faint reflections of the room
+S.environment = officeEnv; (S as any).environmentIntensity = .28;
 const glm = new GLTFLoader(manager); glm.setMeshoptDecoder(MeshoptDecoder);
 glm.load(A + 'props/typewriter.glb', (g) => {
   const tuned = new Set();
@@ -214,15 +217,19 @@ bulb.rotation.z = Math.PI / 2; bulb.position.set(.85, 1.19, DZ - .1); S.add(bulb
 const DN = 90, dp = new Float32Array(DN * 3);
 for (let i = 0; i < DN; i++) dp.set([-3.8 + Math.random() * 4.2, .8 + Math.random() * 1.9, -5.8 + Math.random() * 2.1], i * 3);
 const dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.BufferAttribute(dp, 3));
-S.add(new THREE.Points(dg, new THREE.PointsMaterial({ color: 0xb8c8ff, size: .01, transparent: true, opacity: .35, blending: THREE.AdditiveBlending, depthWrite: false })));
+S.add(new THREE.Points(dg, new THREE.PointsMaterial({ color: 0xb8c8ff, size: .006, transparent: true, opacity: .14, blending: THREE.AdditiveBlending, depthWrite: false })));
 
 /* ---------------- post ---------------- */
 const comp = new EffectComposer(R);
 comp.addPass(new RenderPass(S, cam));
-const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .45, .5, .92); comp.addPass(bloom);
+// ambient occlusion: contact shadows where things meet the desk and each other
+const gtao = new GTAOPass(S, cam, innerWidth, innerHeight);
+gtao.updateGtaoMaterial({ radius: .18, distanceExponent: 1.4, thickness: 1.2, scale: 1, samples: 12 });
+gtao.blendIntensity = .85; comp.addPass(gtao);
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .28, .4, 1.0); comp.addPass(bloom);
 comp.addPass(new OutputPass());
 function size() {
-  const w = innerWidth, h = innerHeight; R.setSize(w, h, false); comp.setSize(w, h);
+  const w = innerWidth, h = innerHeight; R.setSize(w, h, false); comp.setSize(w, h); gtao.setSize(w, h);
   cam.aspect = w / h; cam.fov = w / h < 1 ? 62 : 40; cam.updateProjectionMatrix();
 }
 size(); addEventListener('resize', size);
